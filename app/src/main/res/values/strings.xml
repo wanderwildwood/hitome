@@ -87,6 +87,9 @@
     <string name="quiet_hours_days_note">A night that runs past midnight belongs to the day it starts.</string>
     <string name="quiet_hours_repeat">Let repeat callers ring</string>
     <string name="quiet_hours_repeat_note">A second call from the same number within 15 minutes rings.</string>
+    <!-- Only on KompaktOS, where notifications can blink the phone's light -->
+    <string name="quiet_hours_light">Light during quiet hours</string>
+    <string name="quiet_hours_light_note">Let notifications blink the phone\'s light at night too.</string>
     <!-- The name the phone's Do Not Disturb settings give the quiet hours rule -->
     <string name="quiet_hours_rule_name">Quiet hours</string>
     <string name="cancel">Cancel</string>
@@ -101,6 +104,8 @@
     <!-- On the lock-screen panel while the flashlight is on; pressing it turns the flashlight off -->
     <string name="torch_on_line">Flashlight on. Press to turn off.</string>
     <string name="torch_note">Two quick presses of the power key turn the flashlight on or off, even while the phone is locked. While it is on, the lock screen says so; press that line to turn it off. Needs \"Glance on the lock screen\" switched on in Accessibility.</string>
+    <!-- The same, on KompaktOS, which has a warm light of its own -->
+    <string name="torch_note_kompaktos">Two quick presses of the power key turn the flashlight on or off, even while the phone is locked. While it is on, the lock screen says so; press that line to turn it off. Needs \"Glance on the lock screen\" switched on in Accessibility. This is the white camera light; KompaktOS has its own gestures for the warm one.</string>
 
     <!-- On the panel, when there were more of today's events than room: "+2 more" -->
     <string name="panel_more">+%1$d more</string>

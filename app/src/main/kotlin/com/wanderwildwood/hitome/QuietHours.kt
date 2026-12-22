@@ -21,7 +21,8 @@ import java.time.ZonedDateTime
 /**
  * Quiet hours: on the chosen nights, from the start to the end, nothing rings but alarms, and a
  * second call from the same number within 15 minutes if "Let repeat callers ring" is on.
- * Media still plays when it is played. Notifications still arrive, silent, and still show.
+ * Media still plays when it is played. Notifications still arrive, silent, and still show; the
+ * notification light stays dark unless "Light during quiet hours" is on.
  *
  * It is a Do Not Disturb rule of Glance's own, apart from Ring for calls only ([Quiet]), and
  * like that one it is what notification access allows. Android's own schedules are hidden on
@@ -38,6 +39,7 @@ object QuietHours {
     private const val KEY_END = "end"
     private const val KEY_DAYS = "days"
     private const val KEY_REPEAT = "repeat"
+    private const val KEY_LIGHT = "light"
     private const val KEY_RULE = "rule"
     private val CONDITION: Uri = Uri.parse("condition://com.wanderwildwood.hitome/quiet_hours")
 
@@ -58,6 +60,13 @@ object QuietHours {
     fun days(context: Context): Set<DayOfWeek> = daysOf(prefs(context).getInt(KEY_DAYS, ALL_DAYS))
     fun repeatCallers(context: Context): Boolean = prefs(context).getBoolean(KEY_REPEAT, true)
 
+    /**
+     * Whether apps light the notification light on this phone: KompaktOS (LineageOS) does, and
+     * MuditaOS never does, so only the first has the switch.
+     */
+    fun hasLight(context: Context): Boolean = context.packageManager.hasSystemFeature("org.lineageos.android")
+    fun light(context: Context): Boolean = prefs(context).getBoolean(KEY_LIGHT, false)
+
     fun schedule(context: Context) = QuietSchedule(start(context), end(context), days(context))
 
     /** Each setter puts the rule right at once: on or off for now, and the next alarm. */
@@ -67,12 +76,22 @@ object QuietHours {
     fun setDays(context: Context, days: Set<DayOfWeek>) = save(context) { putInt(KEY_DAYS, bits(days)) }
     fun setRepeatCallers(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_REPEAT, on).apply()
-        // The rule's policy carries this, so the rule is told; then the rule is put right for
-        // now, since an update can leave it off until the next look.
+        updatePolicy(context)
+    }
+    fun setLight(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_LIGHT, on).apply()
+        updatePolicy(context)
+    }
+
+    /**
+     * The rule's policy carries both switches, so the rule is told; then the rule is put right
+     * for now, since an update can leave it off until the next look.
+     */
+    private fun updatePolicy(context: Context) {
         ruleId(context)?.let { id ->
             val nm = manager(context)
             try {
-                nm.getAutomaticZenRule(id)?.let { it.zenPolicy = policy(on); nm.updateAutomaticZenRule(id, it) }
+                nm.getAutomaticZenRule(id)?.let { it.zenPolicy = policy(context); nm.updateAutomaticZenRule(id, it) }
             } catch (_: Exception) {}
         }
         sync(context)
@@ -121,11 +140,19 @@ object QuietHours {
                     null,
                     ComponentName(context, MainActivity::class.java),
                     CONDITION,
-                    policy(repeatCallers(context)),
+                    policy(context),
                     NotificationManager.INTERRUPTION_FILTER_PRIORITY,
                     true,
                 )
                 nm.addAutomaticZenRule(rule).also { setRuleId(context, it) }
+            }
+            // A rule made by an older Glance lets the light blink: told once, then it matches.
+            nm.getAutomaticZenRule(id)?.let {
+                val wanted = policy(context)
+                if (it.zenPolicy?.visualEffectLights != wanted.visualEffectLights) {
+                    it.zenPolicy = wanted
+                    nm.updateAutomaticZenRule(id, it)
+                }
             }
             // Told true while already true, a rule the phone's own switch turned off stays off;
             // told false at the end of the night, it is ready for the next.
@@ -140,14 +167,15 @@ object QuietHours {
         setRuleId(context, null)
     }
 
-    /** Alarms ring, media plays when played, and a repeat caller if [repeat]; nothing hidden. */
-    private fun policy(repeat: Boolean): ZenPolicy = ZenPolicy.Builder()
+    /** Alarms ring, media plays when played, and a repeat caller and the light if switched on; nothing else hidden. */
+    private fun policy(context: Context): ZenPolicy = ZenPolicy.Builder()
         .disallowAllSounds()
         .allowCalls(ZenPolicy.PEOPLE_TYPE_NONE)
-        .allowRepeatCallers(repeat)
+        .allowRepeatCallers(repeatCallers(context))
         .allowAlarms(true)
         .allowMedia(true)
         .showAllVisualEffects()
+        .showLights(light(context))
         .build()
 
     private fun alarmIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(

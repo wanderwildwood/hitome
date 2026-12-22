@@ -128,6 +128,8 @@ private fun MainScreen() {
     var quietEnd by remember { mutableStateOf(QuietHours.end(context)) }
     var quietDays by remember { mutableStateOf(QuietHours.days(context)) }
     var repeatCallers by remember { mutableStateOf(QuietHours.repeatCallers(context)) }
+    val hasLight = remember { QuietHours.hasLight(context) }
+    var quietLight by remember { mutableStateOf(QuietHours.light(context)) }
     var settingTime by remember { mutableStateOf<Boolean?>(null) } // true: the start, false: the end
     var pickingDays by remember { mutableStateOf(false) }
     // Whether the night has begun, and when it ends: read afresh on return and on each change.
@@ -377,12 +379,25 @@ private fun MainScreen() {
                         QuietHours.setRepeatCallers(context, repeatCallers)
                     }
                 }
+                // Only where a notification can light anything.
+                if (hasLight) {
+                    item {
+                        SwitchRow(
+                            title = stringResource(R.string.quiet_hours_light),
+                            note = stringResource(R.string.quiet_hours_light_note),
+                            checked = quietLight,
+                        ) {
+                            quietLight = !quietLight
+                            QuietHours.setLight(context, quietLight)
+                        }
+                    }
+                }
             }
             // Only on a phone with a torch to switch.
             if (hasTorch) {
                 item {
                     Heading(stringResource(R.string.torch_heading))
-                    SwitchRow(title = stringResource(R.string.torch), note = stringResource(R.string.torch_note), checked = torchOn) {
+                    SwitchRow(title = stringResource(R.string.torch), note = stringResource(if (hasLight) R.string.torch_note_kompaktos else R.string.torch_note), checked = torchOn) {
                         torchOn = !torchOn
                         Torch.setEnabled(context, torchOn)
                         // Its line on the lock screen goes with the switch, and Mudita's own

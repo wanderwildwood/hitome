@@ -109,7 +109,8 @@ phone's own Do Not Disturb and off again also turns this off; press it again to 
 to the end on the days you choose, alarms ring, media plays when you play it, and every other call
 and notification comes in silent (notifications still show). With **Let repeat callers ring** on,
 which it is unless you turn it off, a second call from the same number within 15 minutes rings,
-as Android's own Do Not Disturb defines a repeat caller. An end at or before the start is the next
+as Android's own Do Not Disturb defines a repeat caller. The phone's notification light stays dark;
+on KompaktOS, where apps use it, **Light during quiet hours** lets it blink. An end at or before the start is the next
 morning, and a night belongs to the day it starts. It is a second Do Not Disturb rule of Glance's
 own, turned on and off by an alarm at each start and end. Turning the phone's own Do Not Disturb
 off during quiet hours ends that night's; the next night's comes as usual. It needs notification
@@ -120,8 +121,8 @@ power key, locked or not. The Kompakt has Android's own double press switched of
 hear the power key, so Glance watches the screen go on and off instead: two changes within about
 half a second are two presses. It is the white light, the camera's flashlight: Mudita's warm light
 answers only Mudita's own apps, and Mudita's control panel does not show this one as on. So while
-it is on, the panel says **Flashlight on** at the top; press it to turn the flashlight off. It is off until
-you turn it on, and works while Glance is on in Accessibility. With fingerprint unlock on, press with a
+it is on, the panel says **Flashlight on** at the top; press it to turn the flashlight off. (KompaktOS has its own
+gestures for the warm light.) It is off until you turn it on, and works while Glance is on in Accessibility. With fingerprint unlock on, press with a
 finger that is not enrolled: the power key reads fingerprints, and an enrolled one unlocks the
 phone.
 
