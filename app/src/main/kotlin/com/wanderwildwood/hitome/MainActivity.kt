@@ -261,10 +261,10 @@ private fun MainScreen() {
             item {
                 Row(title = stringResource(R.string.preview), value = stringResource(R.string.preview_note), chevron = true) { previewing = true }
             }
-            item {
+            if (!DarkMode.phoneDecides(context)) item {
                 Row(title = stringResource(R.string.text_size), value = stringResource(TEXT_SIZE_NAMES[textSize])) { pickingSize = true }
             }
-            item {
+            if (DarkMode.ownSwitch(context)) item {
                 SwitchRow(
                     title = stringResource(R.string.settings_dark),
                     note = null,

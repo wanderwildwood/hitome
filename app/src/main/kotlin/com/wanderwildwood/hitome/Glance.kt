@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import android.provider.Settings
+import com.wanderwildwood.hitome.ui.DarkMode
 
 /**
  * What an app has to say on the lock screen, asked of the app itself.
@@ -362,7 +363,8 @@ object Glance {
 
     /** Which of [TEXT_SCALES] the panel is drawn at; Normal until another is chosen. */
     fun textSize(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_TEXT_SIZE, 0).coerceIn(0, TEXT_SCALES.lastIndex)
+        // KompaktOS sets the text size for the whole phone.
+        if (DarkMode.phoneDecides(context)) 0 else context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_TEXT_SIZE, 0).coerceIn(0, TEXT_SCALES.lastIndex)
 
     fun setTextSize(context: Context, size: Int) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_TEXT_SIZE, size).apply()

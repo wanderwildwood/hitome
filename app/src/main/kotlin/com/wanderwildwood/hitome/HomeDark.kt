@@ -113,7 +113,7 @@ object HomeDark {
      */
     private fun follow(context: Context) {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (p.getBoolean(KEY_OWN, false)) return
+        if (p.getBoolean(KEY_OWN, false) && DarkMode.ownSwitch(context)) return
         val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val wanted = systemDark || p.getBoolean(KEY_HOME, false)
         if (wanted != DarkMode.on) DarkMode.set(context, wanted)

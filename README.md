@@ -95,6 +95,7 @@ nowhere, it does not show; dragging Katapult's notifications lower makes room.
    locking the phone.
    **Text size** draws the panel at Normal, Large or Larger: the words, headings and rules grow
    together, and the panel still stops above the music strip and the padlock.
+   On KompaktOS this and the dark switch are not shown: the phone sets both.
 4. For other apps: open **Apps** and switch on the ones to count. Glance then asks for
    notification access (or shows a **Notification access** row until it has it). Nothing is
    counted until you switch on at least one.
