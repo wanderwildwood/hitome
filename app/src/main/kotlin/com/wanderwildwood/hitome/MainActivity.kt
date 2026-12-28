@@ -43,7 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.mudita.mmd.components.switcher.SwitchMMD
 import com.mudita.mmd.components.radio_button.RadioButtonMMD
 import com.mudita.mmd.components.text.TextMMD
-import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
+import com.wanderwildwood.hitome.ui.TopAppBarMMD
 import com.wanderwildwood.hitome.ui.DarkMode
 import com.wanderwildwood.hitome.ui.PagedColumn
 import com.wanderwildwood.hitome.ui.EInkDialog
