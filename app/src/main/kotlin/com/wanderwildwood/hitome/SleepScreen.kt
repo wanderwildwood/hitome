@@ -53,6 +53,12 @@ object SleepScreen {
     private val main = Handler(Looper.getMainLooper())
     private var waiting: Runnable? = null
 
+    /** KompaktOS's own page for its sleep screen, where Glance is picked; null where there is none. */
+    fun settings(context: Context): Intent? = Intent("com.kompakt.sleepscreen.action.SETTINGS")
+        .setPackage("com.kompakt.sleep")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        .takeIf { it.resolveActivity(context.packageManager) != null }
+
     /** Something the picture shows has changed. From the main thread. */
     fun changed(context: Context) {
         val app = context.applicationContext
@@ -164,10 +170,20 @@ object SleepScreen {
             return block(top, body, 1, WIDTH - beside) to words?.let { block(it, body, 2, WIDTH - beside) }
         }
 
-        putHead(head(now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd"), locale))))
-        val time = now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm"), locale))
-        // The time on one line, however large the phone's text.
-        put(block(time, paint(38f, bold = true).apply { val w = measureText(time); if (w > WIDTH) textSize *= WIDTH / w - 0.01f }, 1))
+        // The date at the left and the time, large, at the right, on one line and one baseline. Both
+        // shrink together if a long date or a large text size would bring them into each other.
+        fun said(skeleton: String) = now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+        val day = said("EEEMMMd")
+        val time = said(if (DateFormat.is24HourFormat(context)) "Hm" else "hm")
+        val dayPaint = paint(17f)
+        val timePaint = paint(25f, bold = true)
+        val wide = dayPaint.measureText(day) + 2 * gap + timePaint.measureText(time)
+        if (wide > WIDTH) for (p in listOf(dayPaint, timePaint)) p.textSize *= WIDTH / wide
+        val metrics = timePaint.fontMetricsInt
+        val baseline = (y - metrics.ascent).toFloat()
+        canvas.drawText(day, LEFT.toFloat(), baseline, dayPaint)
+        canvas.drawText(time, LEFT + WIDTH - timePaint.measureText(time), baseline, timePaint)
+        y += metrics.descent - metrics.ascent + gap
 
         // What there is room for, whole lines only; the rest is counted, never cut in half. A
         // heading goes only with at least one line under it.

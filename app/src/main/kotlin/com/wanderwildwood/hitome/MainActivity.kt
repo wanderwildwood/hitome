@@ -118,6 +118,7 @@ private fun MainScreen() {
     var askedAccess by rememberSaveable { mutableStateOf(false) }
     val restricted = remember(checks) { RestrictedSettings.blocked(context) }
     val duraSpeed = remember { DuraSpeed.present(context) }
+    val sleepSettings = remember { SleepScreen.settings(context) }
     val appsOn = remember(checks, choosing) { appsOnCount(context) }
     val othersChosen = remember(checks, choosing) { Notices.chosen(context).isNotEmpty() }
     var showText by remember { mutableStateOf(Notices.showText(context)) }
@@ -260,6 +261,14 @@ private fun MainScreen() {
             }
             item {
                 Row(title = stringResource(R.string.preview), value = stringResource(R.string.preview_note), chevron = true) { previewing = true }
+            }
+            // Only on KompaktOS 1.4 or later, whose sleep screen can show it.
+            sleepSettings?.let { settings ->
+                item {
+                    Row(title = stringResource(R.string.sleep_title), value = stringResource(R.string.sleep_note), chevron = true) {
+                        runCatching { context.startActivity(settings) }
+                    }
+                }
             }
             if (!DarkMode.phoneDecides(context)) item {
                 Row(title = stringResource(R.string.text_size), value = stringResource(TEXT_SIZE_NAMES[textSize])) { pickingSize = true }

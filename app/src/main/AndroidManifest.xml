@@ -28,6 +28,8 @@
     <queries>
         <!-- KompaktOS's sleep screen, which takes the picture (SleepScreen). -->
         <provider android:authorities="com.kompakt.sleepscreen" />
+        <!-- Its settings, where Glance is picked, so Glance can offer a way there. -->
+        <package android:name="com.kompakt.sleep" />
         <!-- Home, whose dark mode switch this app follows when Home is installed. -->
         <package android:name="com.wanderwildwood.iori" />
         <!-- DuraSpeed on a Kompakt, so Settings can offer a way to its App info page. -->

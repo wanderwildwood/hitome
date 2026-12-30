@@ -65,6 +65,18 @@ simply leaves no line. Field Kit, Medicine and Wallet also wait for a switch in 
 you turn it on. Other apps are the exception: Glance counts their notifications itself, and only
 for the apps you switch on in the same list.
 
+## While the phone sleeps, on KompaktOS
+
+KompaktOS 1.4 or later can keep an app's picture on the screen while the phone sleeps, and Glance
+can be that app: the date and time on one line, and under them the same lines as on the lock
+screen, in your order and with your switches. The time is redrawn each minute. Other apps'
+notifications are not part of it, and what there is no room for is counted at the foot.
+
+Press **Sleep screen** in Glance's settings, turn on **Dynamic**, and choose Glance as the
+**Screen**. It is a still picture, so pressing it does nothing: wake the phone, and the panel on
+the lock screen opens the apps as always. The row is not there on MuditaOS, which has no such
+screen.
+
 ## Where it sits
 
 It measures where the lock screen's own items end - the date, the charging line, Mudita's music
@@ -190,7 +202,8 @@ and the certificate its releases are signed with; any other app that asks gets n
 The way the panel is drawn above the lock screen, and when it is taken down, follows
 [Katapult](https://github.com/gezimos/Katapult) by gezimos, GPL 3.0. Built on
 [MMD](https://github.com/mudita/MMD), Mudita's E Ink component library. Icons are
-[Material Symbols](https://fonts.google.com/icons), Apache License 2.0.
+[Material Symbols](https://fonts.google.com/icons), Apache License 2.0. The picture reaches
+KompaktOS's sleep screen through [SleepKit](https://github.com/gezimos/SleepKit) by gezimos, MIT License.
 
 ## License
 

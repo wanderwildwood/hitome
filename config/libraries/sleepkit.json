@@ -1,0 +1,14 @@
+{
+  "uniqueId": "sleepkit",
+  "name": "SleepKit",
+  "description": "Hands the picture to KompaktOS's sleep screen. Copyright (c) 2026 KompaktOS contributors.",
+  "developers": [
+    {
+      "name": "gezimos"
+    }
+  ],
+  "website": "https://github.com/gezimos/SleepKit",
+  "licenses": [
+    "sleepkit-mit"
+  ]
+}

@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated 29 December 2026.
+Last updated 30 December 2026.
 
 Glance shows on the lock screen what the apps that take part hand it and, if you turn it on, how
 many notifications the apps you choose have waiting. On a phone without Datebook it can read
@@ -73,9 +73,18 @@ on - what their newest notifications say. Each app's switch,
 and the list of apps you choose, is there for exactly this. Pressing the panel
 asks for the phone's lock before opening anything, so a PIN still protects what is behind it.
 
+On KompaktOS, if you choose Glance for the sleep screen, the time and the same lines stay on the
+screen while the phone sleeps, so they can be read by anyone near it, for as long as it lies
+there. Other apps' notifications are never part of that picture.
+
 ## What it hands on
 
-Glance hands the panel's lines to one app only, Home (`com.wanderwildwood.iori`), to draw
+If you choose Glance for KompaktOS's sleep screen, Glance hands KompaktOS a picture of the time and
+the lines, each minute, and stops when another is chosen. The code is
+`app/src/main/kotlin/com/wanderwildwood/hitome/SleepScreen.kt`.
+
+
+Glance hands the panel's lines themselves to one app only, Home (`com.wanderwildwood.iori`), to draw
 on its home screen, and only when that app is signed with Home's own release certificate:
 the same lines from the apps that take part, in your order and with your switches here, and for
 each app whether it shows and why (on, off in the app, off in Glance, not installed, needs an
@@ -96,13 +105,16 @@ no history and no copy of what it shows.
 aapt2 dump badging hitome.apk | grep uses-permission
 ```
 
-prints five lines. `android.permission.READ_CALENDAR` is calendar access, asked for only when you
+prints six lines. `android.permission.READ_CALENDAR` is calendar access, asked for only when you
 turn on **Today's events** on a phone without Datebook, and never otherwise.
 `android.permission.ACCESS_NOTIFICATION_POLICY` lets Glance set its own Do Not Disturb rules
 (Ring for calls only, Quiet hours) once notification access is on.
 `android.permission.SCHEDULE_EXACT_ALARM` and `android.permission.RECEIVE_BOOT_COMPLETED` let
 Quiet hours begin and end on time while the phone sleeps, and again after a restart; with Quiet
-hours off, Glance sets no alarm and does nothing when the phone starts.
+hours off, Glance sets no alarm and does nothing when the phone starts, unless it is KompaktOS's
+sleep screen: then an alarm each minute redraws the time.
+`com.kompakt.permission.SET_SLEEP_SCREEN` puts Glance in the list KompaktOS's sleep screen offers,
+and means nothing on any other phone.
 `com.wanderwildwood.hitome.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` is not a permission over
 anything on the phone: AndroidX declares it inside every app built against it, so that the app's
 own internal broadcasts cannot be sent by anyone else, and it names Glance itself. Notification
