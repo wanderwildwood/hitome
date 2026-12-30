@@ -19,19 +19,18 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.text.format.DateFormat
+import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.util.Log
 import android.util.TypedValue
-import java.time.LocalDate
+import androidx.core.graphics.PathParser
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * The picture KompaktOS keeps on the screen while the phone sleeps: the date, and under it the
+ * The picture KompaktOS keeps on the screen while the phone sleeps: the date and time, and under them the
  * same lines the lock screen's panel shows, from the same apps, with the same switches and in
  * the same order ([Glance.readAll]). Other apps' notifications are not part of it: the picture
  * stands for hours, and a count on it would soon be wrong.
@@ -61,17 +60,46 @@ object SleepScreen {
         waiting = Runnable { waiting = null; send(app, "changed") }.also { main.postDelayed(it, SETTLE_MS) }
     }
 
-    /** Makes the picture and sends it, if Glance is the sleep screen; [done] is called either way. */
-    fun send(context: Context, why: String, done: () -> Unit = {}) {
+    /** The lines as last read, so that a new minute alone does not ask every app again. On [worker]. */
+    private var last: Read? = null
+
+    private class Read(val sections: List<Glance.Section>, val sky: Drawing?, val at: Long)
+
+    /**
+     * A new minute: the time alone is new, the lines are the ones already read. Once an hour they
+     * are read again, and Sky is asked for new weather and waited for (up to twenty seconds, beside
+     * the clock and not in its way): an app nobody waits for gets no network while the phone sleeps.
+     */
+    fun tick(context: Context, done: () -> Unit) {
+        val app = context.applicationContext
+        worker.execute {
+            val hour = last.let { it == null || ClockReceiver.hourTurned(it.at, System.currentTimeMillis()) }
+            send(app, if (hour) "hour" else "minute", again = hour) {
+                if (!hour || last == null) return@send done()
+                Thread {
+                    val fresh = runCatching { app.contentResolver.call(Glance.uri(Glance.SKY), "refresh", null, null) }.isSuccess
+                    if (fresh) send(app, "weather", done = done) else done()
+                }.start()
+            }
+        }
+    }
+
+    /**
+     * Makes the picture and sends it, if Glance is the sleep screen; [done] is called either way.
+     * [again]: the apps are asked for their lines anew.
+     */
+    fun send(context: Context, why: String, again: Boolean = true, done: () -> Unit = {}) {
         val app = context.applicationContext
         worker.execute {
             try {
                 val picked = SleepScreenApi.isSelected(app)
-                HourReceiver.schedule(app, picked)
+                ClockReceiver.schedule(app, picked)
                 if (picked) {
-                    val sections = Glance.readAll(app)
-                    SleepScreenApi.push(app, draw(app, sections))
-                    Log.i(TAG, "sent ($why), ${sections.size} sections")
+                    val read = last?.takeIf { !again } ?: Read(Glance.readAll(app), Drawing.ofSky(app), System.currentTimeMillis()).also { last = it }
+                    SleepScreenApi.push(app, draw(app, read.sections, read.sky))
+                    Log.i(TAG, "sent ($why), ${read.sections.size} sections, drawing ${if (read.sky != null) "yes" else "no"}")
+                } else {
+                    last = null
                 }
             } catch (t: Throwable) {
                 Log.w(TAG, "not sent ($why): $t")
@@ -81,7 +109,7 @@ object SleepScreen {
         }
     }
 
-    fun draw(context: Context, sections: List<Glance.Section>, day: LocalDate = LocalDate.now()): Bitmap {
+    fun draw(context: Context, sections: List<Glance.Section>, sky: Drawing?, now: LocalDateTime = LocalDateTime.now()): Bitmap {
         val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val ink = if (night) Color.WHITE else Color.BLACK
         val bitmap = Bitmap.createBitmap(SleepScreenApi.WIDTH, SleepScreenApi.HEIGHT, Bitmap.Config.ARGB_8888)
@@ -93,7 +121,7 @@ object SleepScreen {
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics)
             typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
-        fun block(text: CharSequence, paint: TextPaint, most: Int) = StaticLayout.Builder.obtain(text, 0, text.length, paint, WIDTH)
+        fun block(text: CharSequence, paint: TextPaint, most: Int, width: Int = WIDTH) = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).setMaxLines(most).setEllipsize(TextUtils.TruncateAt.END).setIncludePad(false).build()
 
         val body = paint(16f)
@@ -123,10 +151,23 @@ object SleepScreen {
             return block(text.append(row.text.replace(" / ", "\u00a0/\u00a0")), if (row.bold) strong else body, 2)
         }
 
-        putHead(head(day.format(DateTimeFormatter.ofPattern("EEEE", locale))))
-        val date = day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale))
-        // The date on one line, however long the month and however large the phone's text.
-        put(block(date, paint(34f, bold = true).apply { val w = measureText(date); if (w > WIDTH) textSize *= WIDTH / w - 0.01f }, 1))
+        // The weather with Sky's own drawing of it: beside it the temperature large, then the high and
+        // low, and under them the sky in words.
+        val side = (64 * context.resources.displayMetrics.density).toInt()
+        val beside = side + 2 * gap
+        fun weather(row: Row): Pair<StaticLayout, StaticLayout?> {
+            val (words, range) = skyParts(row.text)
+            val top = SpannableStringBuilder(row.lead.orEmpty())
+            top.setSpan(StyleSpan(Typeface.BOLD), 0, top.length, 0)
+            top.setSpan(RelativeSizeSpan(1.8f), 0, top.length, 0)
+            range?.let { top.append("  ").append(it.replace(" / ", "\u00a0/\u00a0")) }
+            return block(top, body, 1, WIDTH - beside) to words?.let { block(it, body, 2, WIDTH - beside) }
+        }
+
+        putHead(head(now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd"), locale))))
+        val time = now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm"), locale))
+        // The time on one line, however large the phone's text.
+        put(block(time, paint(38f, bold = true).apply { val w = measureText(time); if (w > WIDTH) textSize *= WIDTH / w - 0.01f }, 1))
 
         // What there is room for, whole lines only; the rest is counted, never cut in half. A
         // heading goes only with at least one line under it.
@@ -136,24 +177,44 @@ object SleepScreen {
         for ((i, row) in rows.withIndex()) {
             val top = row.heading?.let(::head)
             val b = line(row)
-            val height = (if (top != null) 2 * gap + top.height + gap else 0) + b.height
+            val w = if (sky != null && row.sky) weather(row) else null
+            val tall = if (w == null) b.height else maxOf(side, w.first.height + (w.second?.height ?: 0))
+            val height = (if (top != null) 2 * gap + top.height + gap else 0) + tall
             if (y + height + (if (i == rows.lastIndex) 0 else gap + more) > room) {
                 put(block("+${rows.drop(i).sumOf { it.counts }}", body, 1))
                 break
             }
             if (top != null) { y += 2 * gap; putHead(top) }
-            put(b)
+            if (w == null) { put(b); continue }
+            sky?.draw(canvas, LEFT - side / 16f, y + (tall - side) / 2f, side.toFloat(), ink, if (night) Color.BLACK else Color.WHITE)
+            var from = y + (tall - w.first.height - (w.second?.height ?: 0)) / 2f
+            for (part in listOfNotNull(w.first, w.second)) {
+                canvas.save()
+                canvas.translate((LEFT + beside).toFloat(), from)
+                part.draw(canvas)
+                canvas.restore()
+                from += part.height
+            }
+            y += tall + gap
         }
         return bitmap
     }
 
-    /** One line of the picture. [heading]: on the first line of each app. [counts]: how many things it stands for. */
-    data class Row(val heading: String?, val lead: String?, val text: String, val bold: Boolean, val counts: Int)
+    /** One line of the picture. [heading]: on the first line of each app. [counts]: how many things it stands for. [sky]: the weather now, which Sky has a drawing of. */
+    data class Row(val heading: String?, val lead: String?, val text: String, val bold: Boolean, val counts: Int, val sky: Boolean = false)
+
+    /** Sky's first line, "Partly cloudy · 49° / 41°", as the words and the high and low; either may be missing. */
+    fun skyParts(text: String): Pair<String?, String?> {
+        val parts = text.split(" · ").map { it.trim() }.filter { it.isNotEmpty() }
+        val range = parts.lastOrNull()?.takeIf { '°' in it }
+        return parts.dropLast(if (range == null) 0 else 1).joinToString(" · ").ifEmpty { null } to range
+    }
 
     /** Every line under its section's own heading, or else the name of its app ([name]). */
     fun rows(sections: List<Glance.Section>, name: (Glance.Section) -> String?): List<Row> = sections.flatMap { s ->
         s.lines.mapIndexed { i, line ->
-            Row(if (i == 0) s.heading ?: name(s) else null, line.lead, line.text, line.bold, if (line.more > 0) line.more else 1)
+            Row(if (i == 0) s.heading ?: name(s) else null, line.lead, line.text, line.bold, if (line.more > 0) line.more else 1,
+                sky = i == 0 && line.lead != null && s.packageName == Glance.SKY)
         }
     }
 
@@ -181,28 +242,71 @@ class SleepReceiver : BroadcastReceiver() {
 }
 
 /**
- * A new look each hour while the phone sleeps, for an event that is over, the weather, and the
- * new day a little after midnight. Not exact, so the phone wakes for it when it suits; the same
- * picture again is not drawn again. No alarm is set while Glance is not the sleep screen.
+ * The clock on the sleep screen: a new picture each minute, exact, or it would be up to nine
+ * minutes late while the phone sleeps. No alarm is set while Glance is not the sleep screen.
  */
-class HourReceiver : BroadcastReceiver() {
+class ClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
-        SleepScreen.send(context, "hour") { pending.finish() }
+        SleepScreen.tick(context) { pending.finish() }
     }
 
     companion object {
         fun schedule(context: Context, on: Boolean) {
             val alarms = context.getSystemService(AlarmManager::class.java)
             val wake = PendingIntent.getBroadcast(
-                context, 0, Intent(context, HourReceiver::class.java),
+                context, 0, Intent(context, ClockReceiver::class.java),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             if (!on) return alarms.cancel(wake)
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next(LocalDateTime.now()).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), wake)
+            val at = next(System.currentTimeMillis())
+            if (alarms.canScheduleExactAlarms()) {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, wake)
+            } else {
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, wake)
+            }
         }
 
-        /** One minute past the next hour. */
-        fun next(now: LocalDateTime): LocalDateTime = now.truncatedTo(ChronoUnit.HOURS).plusHours(1).plusMinutes(1)
+        /** The start of the next minute. */
+        fun next(now: Long): Long = (now / 60_000 + 1) * 60_000
+
+        /** Whether the hour has turned since [read]: a minute past it, when what ended on the hour is over. */
+        fun hourTurned(read: Long, now: Long): Boolean = (now - 60_000) / 3_600_000 != (read - 60_000) / 3_600_000
+    }
+}
+
+/** A drawing in lines on a grid of 48, as Sky hands over its picture of the weather now. */
+class Drawing(private val paths: Array<String>, private val filled: BooleanArray) {
+    /** [filled] parts hide what is behind them: their inside is [paper]. */
+    fun draw(canvas: Canvas, x: Float, y: Float, side: Float, ink: Int, paper: Int) {
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink
+            style = Paint.Style.STROKE
+            strokeWidth = 3.4f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        val inside = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paper }
+        canvas.save()
+        canvas.translate(x, y)
+        canvas.scale(side / GRID, side / GRID)
+        paths.forEachIndexed { i, data ->
+            // A path that cannot be read is left out; the words beside it still say the weather.
+            val path = runCatching { PathParser.createPathFromPathData(data) }.getOrNull() ?: return@forEachIndexed
+            if (filled.getOrElse(i) { false }) canvas.drawPath(path, inside)
+            canvas.drawPath(path, line)
+        }
+        canvas.restore()
+    }
+
+    companion object {
+        private const val GRID = 48f
+
+        /** Null when Sky is not there, too old to have one, or has no weather: then the lines stay words. */
+        fun ofSky(context: Context): Drawing? = runCatching {
+            val b = context.contentResolver.call(Glance.uri(Glance.SKY), "drawing", null, null) ?: return null
+            val paths = b.getStringArray("paths")?.takeIf { it.isNotEmpty() && it.size <= 8 } ?: return null
+            Drawing(paths, b.getBooleanArray("filled") ?: BooleanArray(paths.size))
+        }.getOrNull()
     }
 }

@@ -147,7 +147,15 @@
                 <action android:name="com.kompakt.sleepscreen.action.REDRAW" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".HourReceiver" android:exported="false" />
+        <!-- The sleep screen's clock: its alarm each minute, set again after a restart, an update or a changed clock. -->
+        <receiver android:name=".ClockReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- The panel's lines for Home's home screen. Exported with no permission because
              it checks the caller's package and signing certificate itself; see PanelForHome.kt. -->
         <provider
