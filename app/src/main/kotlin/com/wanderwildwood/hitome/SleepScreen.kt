@@ -101,8 +101,8 @@ object SleepScreen {
                 val picked = SleepScreenApi.isSelected(app)
                 ClockReceiver.schedule(app, picked)
                 if (picked) {
-                    val read = last?.takeIf { !again } ?: Read(Glance.readAll(app), Drawing.ofSky(app), System.currentTimeMillis()).also { last = it }
-                    SleepScreenApi.push(app, draw(app, read.sections, read.sky))
+                    val read = last?.takeIf { !again } ?: readNow(app).also { last = it }
+                    SleepScreenApi.push(app, draw(app, read.sections, read.sky).bitmap)
                     Log.i(TAG, "sent ($why), ${read.sections.size} sections, drawing ${if (read.sky != null) "yes" else "no"}")
                 } else {
                     last = null
@@ -115,7 +115,30 @@ object SleepScreen {
         }
     }
 
-    fun draw(context: Context, sections: List<Glance.Section>, sky: Drawing?, now: LocalDateTime = LocalDateTime.now()): Bitmap {
+    /**
+     * The lines, with Memo's pinned notes grown into the room the others leave: as many more of
+     * their items as still fit whole.
+     */
+    private fun readNow(context: Context): Read {
+        val sections = Glance.readAll(context)
+        val sky = Drawing.ofSky(context)
+        fun read(s: List<Glance.Section>) = Read(s, sky, System.currentTimeMillis())
+        if (sections.none { it.packageName == Glance.NOTES }) return read(sections)
+        // An item may take two lines, so fewer are asked for until all of it fits.
+        var extra = draw(context, sections, sky).spare
+        while (extra > 0) {
+            val more = Glance.readNotes(context, extra) ?: break
+            val grown = sections.map { if (it.packageName == Glance.NOTES) it.copy(lines = more.lines) else it }
+            if (!draw(context, grown, sky).cut) return read(grown)
+            extra--
+        }
+        return read(sections)
+    }
+
+    /** The picture; whether something did not fit ([cut]); and if all did, how many more lines would ([spare]). */
+    class Drawn(val bitmap: Bitmap, val cut: Boolean, val spare: Int)
+
+    fun draw(context: Context, sections: List<Glance.Section>, sky: Drawing?, now: LocalDateTime = LocalDateTime.now()): Drawn {
         val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val ink = if (night) Color.WHITE else Color.BLACK
         val bitmap = Bitmap.createBitmap(SleepScreenApi.WIDTH, SleepScreenApi.HEIGHT, Bitmap.Config.ARGB_8888)
@@ -170,12 +193,12 @@ object SleepScreen {
             return block(top, body, 1, WIDTH - beside) to words?.let { block(it, body, 2, WIDTH - beside) }
         }
 
-        // The date at the left and the time, large, at the right, on one line and one baseline. Both
+        // The date at the left and the time at the right, as large, on one line and one baseline. Both
         // shrink together if a long date or a large text size would bring them into each other.
         fun said(skeleton: String) = now.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
         val day = said("EEEMMMd")
         val time = said(if (DateFormat.is24HourFormat(context)) "Hm" else "hm")
-        val dayPaint = paint(17f)
+        val dayPaint = paint(25f)
         val timePaint = paint(25f, bold = true)
         val wide = dayPaint.measureText(day) + 2 * gap + timePaint.measureText(time)
         if (wide > WIDTH) for (p in listOf(dayPaint, timePaint)) p.textSize *= WIDTH / wide
@@ -190,6 +213,7 @@ object SleepScreen {
         val room = SleepScreenApi.HEIGHT - BOTTOM
         val more = block("+9", body, 1).height
         val rows = rows(sections) { name(context, it) }
+        var cut = false
         for ((i, row) in rows.withIndex()) {
             val top = row.heading?.let(::head)
             val b = line(row)
@@ -198,6 +222,7 @@ object SleepScreen {
             val height = (if (top != null) 2 * gap + top.height + gap else 0) + tall
             if (y + height + (if (i == rows.lastIndex) 0 else gap + more) > room) {
                 put(block("+${rows.drop(i).sumOf { it.counts }}", body, 1))
+                cut = true
                 break
             }
             if (top != null) { y += 2 * gap; putHead(top) }
@@ -213,7 +238,7 @@ object SleepScreen {
             }
             y += tall + gap
         }
-        return bitmap
+        return Drawn(bitmap, cut, if (cut) 0 else (room - y + gap).coerceAtLeast(0) / (more + gap))
     }
 
     /** One line of the picture. [heading]: on the first line of each app. [counts]: how many things it stands for. [sky]: the weather now, which Sky has a drawing of. */

@@ -287,6 +287,9 @@ object Glance {
 
     fun uri(packageName: String): Uri = Uri.parse("content://$packageName.glance/lines")
 
+    /** Memo, whose notes grow into the room the sleep screen has left. */
+    const val NOTES = "com.wanderwildwood.oboegaki"
+
     /** Calendar (koyomi), whose own lines take the place of Glance's reading of today. */
     const val CALENDAR = "com.wanderwildwood.koyomi"
 
@@ -427,8 +430,12 @@ object Glance {
         return if (from.size == 1) readOne(context, packageName) else pickFor(packageName, from.map { readOne(context, it) })
     }
 
-    private fun readOne(context: Context, packageName: String): Section? = try {
-        context.contentResolver.query(uri(packageName), COLUMNS, null, null, null)?.use { c -> section(c, packageName) }
+    /** Memo's lines with [extra] rows more than its usual few, where it has them; an older Memo gives the usual few. */
+    fun readNotes(context: Context, extra: Int): Section? = readOne(context, NOTES, extra)
+
+    private fun readOne(context: Context, packageName: String, extra: Int = 0): Section? = try {
+        val from = uri(packageName).let { if (extra > 0) it.buildUpon().appendQueryParameter("extra", "$extra").build() else it }
+        context.contentResolver.query(from, COLUMNS, null, null, null)?.use { c -> section(c, packageName) }
     } catch (_: Exception) {
         // Not installed, too old to have a provider, or it refused: in every case, nothing.
         null

@@ -70,7 +70,8 @@ for the apps you switch on in the same list.
 KompaktOS 1.4 or later can keep an app's picture on the screen while the phone sleeps, and Glance
 can be that app: the date and time on one line, and under them the same lines as on the lock
 screen, in your order and with your switches. The time is redrawn each minute. Other apps'
-notifications are not part of it, and what there is no room for is counted at the foot.
+notifications are not part of it, and what there is no room for is counted at the foot. Memo's
+pinned notes grow into the room that is left, with more of their open items.
 
 Press **Sleep screen** in Glance's settings, turn on **Dynamic**, and choose Glance as the
 **Screen**. It is a still picture, so pressing it does nothing: wake the phone, and the panel on
