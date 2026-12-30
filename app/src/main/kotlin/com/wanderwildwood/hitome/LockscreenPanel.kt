@@ -107,7 +107,10 @@ class LockscreenPanel(private val service: AccessibilityService) :
 
     /** An app that finishes something in the background (the weather) says so here. */
     private val changes = object : ContentObserver(handler) {
-        override fun onChange(selfChange: Boolean) = readAll()
+        override fun onChange(selfChange: Boolean) {
+            readAll()
+            SleepScreen.changed(service)
+        }
     }
 
     /**

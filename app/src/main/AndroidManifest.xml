@@ -23,7 +23,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Only on KompaktOS: puts Glance in the list of apps its sleep screen can show. -->
+    <uses-permission android:name="com.kompakt.permission.SET_SLEEP_SCREEN" />
     <queries>
+        <!-- KompaktOS's sleep screen, which takes the picture (SleepScreen). -->
+        <provider android:authorities="com.kompakt.sleepscreen" />
         <!-- Home, whose dark mode switch this app follows when Home is installed. -->
         <package android:name="com.wanderwildwood.iori" />
         <!-- DuraSpeed on a Kompakt, so Settings can offer a way to its App info page. -->
@@ -131,6 +135,19 @@
             </intent-filter>
         </receiver>
 
+        <!-- KompaktOS's sleep screen: Glance was picked, the phone was unlocked, or something else
+             took its place. Only the system can send these. -->
+        <receiver
+            android:name=".SleepReceiver"
+            android:exported="true"
+            android:permission="android.permission.DEVICE_POWER">
+            <intent-filter>
+                <action android:name="com.kompakt.sleepscreen.action.SELECTED" />
+                <action android:name="com.kompakt.sleepscreen.action.UNLOCKED" />
+                <action android:name="com.kompakt.sleepscreen.action.REDRAW" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".HourReceiver" android:exported="false" />
         <!-- The panel's lines for Home's home screen. Exported with no permission because
              it checks the caller's package and signing certificate itself; see PanelForHome.kt. -->
         <provider
