@@ -14,10 +14,12 @@ import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.text.Layout
+import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.text.format.DateFormat
+import android.text.style.StyleSpan
 import android.util.Log
 import android.util.TypedValue
 import java.time.LocalDate
@@ -91,15 +93,15 @@ object SleepScreen {
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics)
             typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
-        fun block(text: String, paint: TextPaint, most: Int) = StaticLayout.Builder.obtain(text, 0, text.length, paint, WIDTH)
+        fun block(text: CharSequence, paint: TextPaint, most: Int) = StaticLayout.Builder.obtain(text, 0, text.length, paint, WIDTH)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL).setMaxLines(most).setEllipsize(TextUtils.TruncateAt.END).setIncludePad(false).build()
 
-        val body = paint(17f)
-        val strong = paint(17f, bold = true)
-        val gap = (body.textSize * 0.45f).toInt()
+        val body = paint(16f)
+        val strong = paint(16f, bold = true)
+        val heading = paint(13f, bold = true)
+        val gap = (body.textSize * 0.4f).toInt()
         var y = TOP
-        fun put(text: String, paint: TextPaint, most: Int) {
-            val b = block(text, paint, most)
+        fun put(b: StaticLayout) {
             canvas.save()
             canvas.translate(LEFT.toFloat(), y.toFloat())
             b.draw(canvas)
@@ -107,45 +109,66 @@ object SleepScreen {
             y += b.height + gap
         }
 
+        // A heading as KompaktOS's own screens have it: small bold capitals, then dashes to the right edge.
         val locale = Locale.getDefault()
-        put(day.format(DateTimeFormatter.ofPattern("EEEE", locale)), body, 1)
+        fun head(text: String) = block(text.uppercase(locale), heading, 1)
+        fun putHead(b: StaticLayout) {
+            dashes(canvas, LEFT + b.getLineWidth(0) + 2 * gap, y + b.height / 2f, ink)
+            put(b)
+        }
+        fun line(row: Row): StaticLayout {
+            val text = SpannableStringBuilder()
+            // A time or a day stands out; a bullet does not. "49° / 41°" stays on one line.
+            row.lead?.let { text.append(it, if (it.any(Char::isLetterOrDigit)) StyleSpan(Typeface.BOLD) else StyleSpan(Typeface.NORMAL), 0).append(' ') }
+            return block(text.append(row.text.replace(" / ", "\u00a0/\u00a0")), if (row.bold) strong else body, 2)
+        }
+
+        putHead(head(day.format(DateTimeFormatter.ofPattern("EEEE", locale))))
         val date = day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale))
         // The date on one line, however long the month and however large the phone's text.
-        put(date, paint(32f).apply { val w = measureText(date); if (w > WIDTH) textSize *= WIDTH / w }, 1)
+        put(block(date, paint(34f, bold = true).apply { val w = measureText(date); if (w > WIDTH) textSize *= WIDTH / w - 0.01f }, 1))
 
-        // What there is room for, whole lines only; the rest is counted, never cut in half.
+        // What there is room for, whole lines only; the rest is counted, never cut in half. A
+        // heading goes only with at least one line under it.
         val room = SleepScreenApi.HEIGHT - BOTTOM
         val more = block("+9", body, 1).height
-        val rows = rows(sections)
+        val rows = rows(sections) { name(context, it) }
         for ((i, row) in rows.withIndex()) {
-            val paint = if (row.bold) strong else body
-            val rule = if (row.first) 2 * gap + 2 else 0
-            val height = block(row.text, paint, 2).height
-            val last = i == rows.lastIndex
-            if (y + rule + height + (if (last) 0 else gap + more) > room) {
-                val left = rows.drop(i).sumOf { it.counts }
-                if (left > 0) put("+$left", body, 1)
+            val top = row.heading?.let(::head)
+            val b = line(row)
+            val height = (if (top != null) 2 * gap + top.height + gap else 0) + b.height
+            if (y + height + (if (i == rows.lastIndex) 0 else gap + more) > room) {
+                put(block("+${rows.drop(i).sumOf { it.counts }}", body, 1))
                 break
             }
-            if (row.first) { y += gap; dots(canvas, y, ink); y += 2 + gap }
-            put(row.text, paint, 2)
+            if (top != null) { y += 2 * gap; putHead(top) }
+            put(b)
         }
         return bitmap
     }
 
-    /** One line of the picture; [first] of its app has the dotted rule over it. [counts]: how many things it stands for. */
-    data class Row(val text: String, val bold: Boolean, val first: Boolean, val counts: Int)
+    /** One line of the picture. [heading]: on the first line of each app. [counts]: how many things it stands for. */
+    data class Row(val heading: String?, val lead: String?, val text: String, val bold: Boolean, val counts: Int)
 
-    fun rows(sections: List<Glance.Section>): List<Row> = sections.flatMap { s ->
-        val heading = s.heading?.let { listOf(Row(it, bold = true, first = true, counts = 0)) }.orEmpty()
-        heading + s.lines.mapIndexed { i, line ->
-            Row(listOfNotNull(line.lead, line.text).joinToString(" "), line.bold, first = heading.isEmpty() && i == 0, counts = if (line.more > 0) line.more else 1)
+    /** Every line under its section's own heading, or else the name of its app ([name]). */
+    fun rows(sections: List<Glance.Section>, name: (Glance.Section) -> String?): List<Row> = sections.flatMap { s ->
+        s.lines.mapIndexed { i, line ->
+            Row(if (i == 0) s.heading ?: name(s) else null, line.lead, line.text, line.bold, if (line.more > 0) line.more else 1)
         }
     }
 
-    private fun dots(canvas: Canvas, y: Int, ink: Int) {
+    /** Today for the events, whichever calendar they came from; else the app as the phone names it. */
+    private fun name(context: Context, s: Glance.Section): String? {
+        if (s.key == Glance.CALENDAR) return context.getString(R.string.today_heading)
+        val pm = context.packageManager
+        return runCatching { pm.getApplicationLabel(pm.getApplicationInfo(s.packageName, 0)).toString() }.getOrNull()
+    }
+
+    private fun dashes(canvas: Canvas, from: Float, middle: Float, ink: Int) {
         val p = Paint().apply { color = ink }
-        for (x in LEFT until LEFT + WIDTH step 6) canvas.drawRect(x.toFloat(), y.toFloat(), x + 2f, y + 2f, p)
+        val y = middle.toInt() - 1f
+        var x = from.toInt().toFloat()
+        while (x + 4f <= LEFT + WIDTH) { canvas.drawRect(x, y, x + 4f, y + 2f, p); x += 8f }
     }
 }
 

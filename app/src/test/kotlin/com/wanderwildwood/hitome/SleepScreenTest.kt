@@ -5,14 +5,14 @@ import org.junit.Test
 import java.time.LocalDateTime
 
 class SleepScreenTest {
-    @Test fun `each app starts with a rule, and a heading is not counted`() {
+    @Test fun `each app has one heading, its own or its name`() {
         val rows = SleepScreen.rows(listOf(
-            Glance.Section("a", "Today", listOf(Glance.Line("10:00", "Dentist", false), Glance.Line(null, "and 3 more", false, more = 3))),
+            Glance.Section("a", "Groceries", listOf(Glance.Line("10:00", "Dentist", false), Glance.Line(null, "and 3 more", false, more = 3))),
             Glance.Section("b", null, listOf(Glance.Line(null, "34° now", true))),
-        ))
-        assertEquals(listOf("Today", "10:00 Dentist", "and 3 more", "34° now"), rows.map { it.text })
-        assertEquals(listOf(true, false, false, true), rows.map { it.first })
-        assertEquals(listOf(0, 1, 3, 1), rows.map { it.counts })
+        )) { "Weather" }
+        assertEquals(listOf("Groceries", null, "Weather"), rows.map { it.heading })
+        assertEquals(listOf("10:00", null, null), rows.map { it.lead })
+        assertEquals(listOf(1, 3, 1), rows.map { it.counts })
     }
 
     @Test fun `the next look is a minute past the hour, over midnight too`() {
