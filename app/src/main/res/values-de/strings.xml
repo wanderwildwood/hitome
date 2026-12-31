@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Glance</string>
+    <string name="cd_about">Über</string>
+    <string name="cd_back">Zurück</string>
+
+    <!-- Main screen -->
+    <string name="service_off">Das Panel ist aus</string>
+    <string name="service_off_note">Schalte „Glance auf dem Sperrbildschirm“ in der Bedienungshilfe ein. Es braucht außerdem eine Bildschirmsperre, sogar nur Wischen.</string>
+    <!-- How large the panel draws on the lock screen; Normal is the size it has always had. -->
+    <string name="text_size">Textgröße</string>
+    <string name="text_size_normal">Normal</string>
+    <string name="text_size_large">Groß</string>
+    <string name="text_size_larger">Größer</string>
+    <string name="sources_heading">Auf dem Sperrbildschirm</string>
+    <string name="source_field_kit">Field Kit: die Notfallkarte</string>
+    <string name="source_calendar">Datebook: die Termine von heute</string>
+    <string name="source_medicine">Medicine: die nächste Dosis</string>
+    <string name="source_sky">Sky: das Wetter</string>
+    <string name="source_notes">Memo: angeheftete Notizen</string>
+    <string name="source_wallet">Wallet: die Tickets von heute</string>
+    <string name="source_music">Music Box: was gerade läuft</string>
+    <string name="source_audio_reading">Audio Reader: das Buch, das gerade gelesen wird</string>
+    <string name="source_bitcoin">Bitcoin: der Kurs</string>
+    <string name="source_messaging">Messaging: ungelesen</string>
+    <string name="source_email">Mailbox: ungelesen</string>
+    <!-- Without Calendar installed: Glance reads today's events itself -->
+    <string name="today_switch">Die Termine von heute</string>
+    <string name="today_note_mudita_off">Aus Muditas Kalender und den anderen Kalendern des Telefons, wenn du es erlaubst.</string>
+    <string name="today_note_mudita">Aus Muditas Kalender. Tippen, um die anderen Kalender des Telefons hinzuzufügen.</string>
+    <string name="today_note_all">Aus Muditas Kalender und den anderen Kalendern des Telefons.</string>
+    <string name="today_note_shared">Aus den Kalendern des Telefons.</string>
+    <string name="today_note_none">Braucht Kalenderzugriff, um die Kalender des Telefons zu lesen. Tippen, um ihn zu erlauben.</string>
+    <string name="preview">Vorschau</string>
+    <string name="preview_note">Was der Sperrbildschirm jetzt zeigen würde</string>
+    <!-- Only on KompaktOS: opens its sleep screen settings. Dynamic and Screen are the names there -->
+    <string name="sleep_title">Ruhebildschirm</string>
+    <string name="sleep_note">Halte die Uhrzeit und diese Zeilen auf dem Bildschirm, während das Telefon schläft. Schalte Dynamic ein und wähle dann Glance als Screen.</string>
+    <string name="preview_empty">Jetzt nichts zu zeigen. Das Panel bleibt vom Sperrbildschirm verschwunden, bis es etwas gibt.</string>
+    <string name="preview_off">Das Panel ist aus, daher zeigt der Sperrbildschirm nichts davon, bis „Glance auf dem Sperrbildschirm“ in der Bedienungshilfe eingeschaltet ist.</string>
+    <!-- Today's events, read by Glance itself -->
+    <string name="today_heading">Heute</string>
+    <string name="today_all_day">Ganztägig</string>
+    <!-- An event under way since before today: "until 11:00" -->
+    <string name="today_until">bis %1$s</string>
+    <string name="today_untitled">(Ohne Titel)</string>
+    <!-- The title of the Move up / Move down menu for the Messaging and Email row -->
+    <string name="unread_title">Ungelesen: Messaging, Mailbox und andere Apps</string>
+    <string name="order_title">Reihenfolge</string>
+    <string name="order_note">Die oberen werden gezeigt, wenn nicht alle Platz haben</string>
+    <string name="order_page_note">Wenn auf dem Sperrbildschirm nicht alle Platz haben, werden die oberen gezeigt.</string>
+    <string name="door_messaging">Eigener Schalter in Messaging</string>
+    <string name="door_messaging_switch">Öffnet bei „Ungelesen auf dem Sperrbildschirm“</string>
+    <string name="door_email">Eigener Schalter in Mailbox</string>
+    <string name="door_email_switch">Öffnet bei „Ungelesene E-Mails auf dem Sperrbildschirm“</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_none">Keine an</string>
+    <!-- How many apps are on the lock screen: "12 on" -->
+    <string name="apps_on">%1$d an</string>
+    <string name="apps_page_note">Schalte die Apps ein, die du auf dem Sperrbildschirm haben willst. Manche haben auch in ihren eigenen Einstellungen einen eigenen Schalter für den Sperrbildschirm; eine Zeile erscheint nur, wenn beide an sind.</string>
+    <!-- Under an app switched on in the Apps list that is not one of the shop's -->
+    <string name="app_counted">Ihre Benachrichtigungen werden gezählt</string>
+    <string name="app_needs_access">Braucht Benachrichtigungszugriff, um gezählt zu werden</string>
+    <!-- A door under an app switched on in the Apps list: "Settings in Sky" -->
+    <string name="app_settings_in">Einstellungen in %1$s</string>
+    <string name="app_settings_note">Wähle, was sie auf dem Sperrbildschirm zeigt</string>
+    <string name="access_title">Benachrichtigungszugriff</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="access_off_note">Schalte den Benachrichtigungszugriff für Glance ein, damit die Benachrichtigungen anderer Apps gezählt werden.</string>
+    <string name="show_text">Inhalt anzeigen</string>
+    <string name="show_text_note">Die neuesten aus jeder gewählten App sowie aus Messaging und Mailbox auf dem Sperrbildschirm, wo jeder, der das Telefon hält, sie lesen kann.</string>
+    <string name="others_note">Sonst nur Name und Anzahl jeder App. Was Android auf dem Sperrbildschirm verbirgt, bleibt verborgen, und wenn das Telefon dort keine Benachrichtigungen zeigt, zeigt Glance keine.</string>
+    <string name="sound_heading">Ton</string>
+    <string name="quiet">Nur bei Anrufen klingeln</string>
+    <string name="quiet_note">Anrufe und Alarme klingeln. Alle anderen Benachrichtigungen kommen lautlos und erscheinen trotzdem auf dem Sperrbildschirm und in Glance.</string>
+    <string name="quiet_needs_access">Braucht Benachrichtigungszugriff, oben.</string>
+    <!-- The name the phone's Do Not Disturb settings give the rule this switch sets -->
+    <string name="quiet_rule_name">Nur bei Anrufen klingeln</string>
+    <string name="quiet_hours">Ruhezeiten</string>
+    <string name="quiet_hours_note">Nach Zeitplan, zum Schlafen: Alarme klingeln, Medien laufen, wenn du sie startest, und alle anderen Anrufe und Benachrichtigungen kommen lautlos. Benachrichtigungen werden weiterhin angezeigt.</string>
+    <!-- Under Quiet hours while it is on and the night has begun: "Quiet now, until 7:00 AM." -->
+    <string name="quiet_hours_now">Ruhe jetzt, bis %1$s.</string>
+    <string name="quiet_hours_start">Beginn</string>
+    <string name="quiet_hours_end">Ende</string>
+    <!-- Beside Ends when the end is at or before the start: "7:00 AM, the next morning" -->
+    <string name="quiet_hours_next_day">%1$s, am nächsten Morgen</string>
+    <string name="quiet_hours_days">Tage</string>
+    <string name="quiet_hours_every_day">Jeden Tag</string>
+    <string name="quiet_hours_days_note">Eine Nacht, die über Mitternacht hinausgeht, gehört zu dem Tag, an dem sie beginnt.</string>
+    <string name="quiet_hours_repeat">Wiederholte Anrufer klingeln lassen</string>
+    <string name="quiet_hours_repeat_note">Ein zweiter Anruf von derselben Nummer innerhalb von 15 Minuten klingelt.</string>
+    <!-- Only on KompaktOS, where notifications can blink the phone's light -->
+    <string name="quiet_hours_light">Licht während der Ruhezeiten</string>
+    <string name="quiet_hours_light_note">Lass Benachrichtigungen auch nachts das Licht des Telefons blinken.</string>
+    <!-- The name the phone's Do Not Disturb settings give the quiet hours rule -->
+    <string name="quiet_hours_rule_name">Ruhezeiten</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+    <string name="done">Fertig</string>
+    <string name="torch_heading">Taschenlampe</string>
+    <!-- Settings, only on a phone with DuraSpeed (a Kompakt): opens DuraSpeed's App info page -->
+    <string name="duraspeed_heading">Kompakt</string>
+    <string name="duraspeed_open">DuraSpeed öffnen</string>
+    <string name="duraspeed_note">DuraSpeed schließt Apps einige Minuten, nachdem der Bildschirm dunkel wird, und dann ändert sich der Sperrbildschirm nicht mehr. Tippe auf seiner Seite auf Öffnen und schalte Glance ein. An bedeutet erlaubt.</string>
+    <string name="torch">Ein/Aus-Taste zweimal drücken</string>
+    <!-- On the lock-screen panel while the flashlight is on; pressing it turns the flashlight off -->
+    <string name="torch_on_line">Taschenlampe an. Tippen zum Ausschalten.</string>
+    <string name="torch_note">Zweimal kurz die Ein/Aus-Taste drücken schaltet die Taschenlampe ein oder aus, auch bei gesperrtem Telefon. Solange sie an ist, zeigt der Sperrbildschirm das an; tippe auf diese Zeile, um sie auszuschalten. Braucht „Glance auf dem Sperrbildschirm“ in der Bedienungshilfe.</string>
+    <!-- The same, on KompaktOS, which has a warm light of its own -->
+    <string name="torch_note_kompaktos">Zweimal kurz die Ein/Aus-Taste drücken schaltet die Taschenlampe ein oder aus, auch bei gesperrtem Telefon. Solange sie an ist, zeigt der Sperrbildschirm das an; tippe auf diese Zeile, um sie auszuschalten. Braucht „Glance auf dem Sperrbildschirm“ in der Bedienungshilfe. Dies ist die weiße Kameraleuchte; KompaktOS hat eigene Gesten für die warme.</string>
+
+    <!-- On the panel, when there were more of today's events than room: "+2 more" -->
+    <string name="panel_more">+%1$d weitere</string>
+    <!-- On the panel, when more apps have notifications than there are lines: "+2 more apps" -->
+    <string name="panel_more_apps">+%1$d weitere Apps</string>
+
+    <!-- The accessibility service, as Android's Accessibility settings show it -->
+    <string name="service_label">Glance auf dem Sperrbildschirm</string>
+    <string name="service_description">Zeigt die Termine von heute, das Wetter und was ungelesen ist auf dem Sperrbildschirm, aus den Apps, die ihm Zeilen übergeben, und wie viele Benachrichtigungen die Apps, die du wählst, warten. Ohne Datebook kann es die Termine von heute selbst lesen, wenn du das einschaltest. Es liest den Sperrbildschirm nur, um zu sehen, wo seine eigenen Einträge enden und ob die PIN-Tastatur da ist, und hat keinen Netzwerkzugriff.</string>
+    <!-- Android's notification access list -->
+    <string name="listener_label">Glance: Benachrichtigungen zählen</string>
+
+    <!-- About dialog. Keep the names of the app, people, projects and licences as they are -->
+    <string name="about_title">Glance %1$s</string>
+    <string name="about_what">Die Termine von heute, das Wetter, angeheftete Notizen, die nächste Dosis und was ungelesen ist, auf dem Sperrbildschirm, damit der Tag zu sehen ist, ohne das Telefon zu entsperren. Tippe auf eine Zeile, um ihre App zu öffnen.</string>
+    <string name="about_privacy_heading">Datenschutz</string>
+    <string name="about_privacy_1">Glance hat keinen Internetzugriff, daher wird nichts irgendwohin gesendet und nichts über dich gesammelt. Es speichert nur deine Auswahl auf diesem Telefon: die Reihenfolge, die Apps, die du gewählt hast, und seine Schalter.</string>
+    <string name="about_privacy_2">Es legt auf den Sperrbildschirm, was Datebook, Sky und deine anderen Apps ihm übergeben, und die Sperre des Telefons verbirgt das nicht: Jeder, der das Telefon hält, kann die Termine von heute, das Wetter und was ungelesen ist lesen. Der eigene Schalter jeder App entscheidet, was sie übergibt. Auf KompaktOS bleiben dieselben Zeilen auf dem Ruhebildschirm, wenn du Glance dafür wählst.</string>
+    <string name="about_privacy_3">Mit eingeschaltetem Benachrichtigungszugriff liest es die Benachrichtigungen der Apps, die du wählst, um sie zu zählen, und ihren Inhalt nur, wenn du „Inhalt anzeigen“ einschaltest. Ohne Datebook liest es die Termine von heute aus Muditas Kalender, wo das Telefon ihn hat, und, wenn du Kalenderzugriff erlaubst, aus den anderen Kalendern des Telefons. Als Bedienungshilfe liest es den Sperrbildschirm nur, um zu finden, wo seine eigenen Einträge enden, und wo Katapults Widgets sitzen, falls es sie gibt. Mit eingeschaltetem „Ein/Aus-Taste zweimal drücken“ merkt es sich, wann der Bildschirm an- und ausgeht, um die Taschenlampe zu schalten, und behält nichts davon. „Nur bei Anrufen klingeln“ und „Ruhezeiten“ legen jeweils eine eigene Bitte-nicht-stören-Regel an. Es übergibt die Zeilen des Panels an den Startbildschirm von Home und an keine andere App.</string>
+    <string name="about_privacy_4">Es gibt keine Werbung, keine Analyse und kein Tracking. „Füttere die Lamas“ in Über öffnet eine Spendenseite (square.link) in deinem Browser, nur wenn du sie antippst. Die App sendet dorthin nichts; wenn du spendest, wird die Zahlung auf dieser Seite von Square abgewickelt, nicht von dieser App.</string>
+    <string name="about_terms_heading">Bedingungen</string>
+    <string name="about_terms">Diese App ist freie Software unter der GNU General Public License, nur Version 3. Sie kommt ohne Gewährleistung: Nutze sie auf eigenes Risiko. Eine Spende über „Füttere die Lamas“ ist freiwillig und schaltet nichts frei: Die App ist mit und ohne dieselbe.</string>
+    <string name="about_components_heading">Gemacht mit</string>
+    <string name="about_after">Die Überlagerung auf dem Sperrbildschirm folgt Katapult von gezimos, GPL 3.0. Der Ruhebildschirm für KompaktOS nutzt SleepKit von gezimos, MIT License.</string>
+    <string name="about_components">Mudita Mindful Design mit der Schriftart Lato, Jetpack Compose und AndroidX. Die Lizenz jeder einzelnen ist unter Lizenzen.</string>
+    <!-- The name of the app's licence -->
+    <string name="about_licence">Lizenz: GNU General Public License v3 only</string>
+    <string name="about_icons">Symbole von Material Symbols, Apache 2.0</string>
+    <!-- The donation link label, beside a drawing of a llama. A fixed phrase: a verb and an object, so the reader knows what pressing it does -->
+    <string name="about_feed_the_llamas">Füttere die Lamas</string>
+    <string name="about_no_browser">Auf diesem Telefon gibt es keinen Browser, um das zu öffnen.</string>
+    <string name="about_close">Schließen</string>
+
+    <!-- Android 13+ keeps an app installed from a file out of Accessibility, notification access
+         and the default phone/texting roles until App info, then ⋮, then Allow restricted settings. -->
+    <string name="restricted_hint">Android blockiert dies für Apps, die aus einer Datei installiert wurden. Öffne App-Info, tippe auf ⋮, dann auf Eingeschränkte Einstellungen zulassen, und versuche es erneut.</string>
+    <string name="restricted_app_info">App-Info</string>
+    <string name="about_licences">Lizenzen</string>
+    <string name="licences_title">Lizenzen</string>
+    <string name="licences_source_head">Quellcode</string>
+    <string name="licences_no_text">%s braucht hier keinen Lizenztext.</string>
+    <string name="licences_licence">Glance ist freie Software: GPL-3.0-only, Copyright wander wildwood. Was es verwendet, behält seine eigenen Lizenzen, unten aufgeführt.</string>
+    <string name="licences_back">Zurück</string>
+    <string name="about_no_browser_address">Kein Browser installiert. Die Adresse ist %1$s.</string>
+    <string name="licences_full_head">Vollständige Texte</string>
+    <string name="licences_full_gpl">GNU General Public License v3 (vollständiger Text)</string>
+    <string name="licences_full_apache">Apache License 2.0 (vollständiger Text)</string>
+    <string name="licences_full_ofl">SIL Open Font License 1.1 (vollständiger Text)</string>
+    <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
+    <string name="about_write_to">Schreibe an %1$s</string>
+    <string name="about_no_mail_app">Keine E-Mail-App installiert. Die Adresse ist %1$s.</string>
+    <string name="about_open_drawer">%1$s öffnen</string>
+    <string name="about_close_drawer">%1$s schließen</string>
+    <string name="about_contact_head">Kontakt</string>
+    <string name="about_links_head">Links</string>
+    <string name="privacy_who_title">Wer wir sind</string>
+    <string name="privacy_who">Diese App wird von wander wildwood gemacht, einem unabhängigen Entwickler: eine Person, kein Unternehmen. Daher ist wander wildwood der Verantwortliche für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon, solange du es nicht selbst irgendwohin sendest, und nichts erreicht den Entwickler.</string>
+    <string name="privacy_contact_title">So erreichst du uns</string>
+    <string name="privacy_contact">Schreibe an email@wanderthe.dev, zu deinen Daten oder allem anderen.</string>
+    <string name="privacy_rights_title">Deine Rechte</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die zu dir gespeicherten Daten verlangen, ihre Berichtigung oder Löschung, die Einschränkung der Verarbeitung oder Widerspruch dagegen, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzbehörde beschweren. Da die App nur auf deinem Telefon speichert, kannst du das meiste selbst tun: ändere oder schalte in ihren eigenen Einstellungen ab, was sie zeigt, lösche die App-Daten in Androids Einstellungen oder deinstalliere die App.</string>
+    <string name="privacy_basis_title">Rechtsgrundlage und Speicherdauer</string>
+    <string name="privacy_basis">Die App gibt dem Entwickler keine personenbezogenen Daten, daher braucht der Entwickler dafür keine Rechtsgrundlage nach der DSGVO. Was die App auf diesem Telefon tut, tut sie für dich und für deinen eigenen Gebrauch.</string>
+    <string name="privacy_kept">Was die App auf diesem Telefon speichert, bleibt, bis du es löschst, die App-Daten in Androids Einstellungen löschst oder die App deinstallierst. Was außerhalb der App gespeichert, geteilt oder synchronisiert wird, bleibt dort, bis es dort entfernt wird.</string>
+    <string name="privacy_home">Wenn Home, der Launcher des Autors, auf dem Telefon ist, folgt die App seinem Dunkelmodus-Schalter. Sie fragt Home nur, ob der Dunkelmodus an ist, und die Antwort bleibt auf dem Telefon.</string>
+    <string name="legal_updated">Zuletzt aktualisiert am 29. Dezember 2026.</string>
+    <!-- /shared-about -->
+    <string name="settings_dark">Dunkelmodus</string>
+    <string name="page_arrow_previous">Vorherige Seite</string>
+    <string name="page_arrow_next">Nächste Seite</string>
+</resources>
